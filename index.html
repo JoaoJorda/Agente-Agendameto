@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jordão IA - Agente de Agendamento Inteligente</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #000;
+            background-image: radial-gradient(rgba(255, 255, 255, 0.1) 1px, transparent 0);
+            background-size: 40px 40px;
+            color: #fff;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            padding: 80px 20px 60px;
+            position: relative;
+        }
+
+        header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at center, rgba(59, 130, 246, 0.1) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        h1 {
+            font-size: 3.5em;
+            margin-bottom: 15px;
+            color: #fff;
+            font-weight: 800;
+            position: relative;
+        }
+
+        .subtitle {
+            font-size: 1.4em;
+            color: #9ca3af;
+            font-weight: 400;
+        }
+
+        .content {
+            background: #111827;
+            border-radius: 20px;
+            padding: 50px;
+            margin-top: 40px;
+            border: 1px solid #1f2937;
+        }
+
+        .section {
+            margin-bottom: 50px;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeInUp 0.6s forwards;
+        }
+
+        .section:nth-child(1) { animation-delay: 0.1s; }
+        .section:nth-child(2) { animation-delay: 0.2s; }
+        .section:nth-child(3) { animation-delay: 0.3s; }
+        .section:nth-child(4) { animation-delay: 0.4s; }
+        .section:nth-child(5) { animation-delay: 0.5s; }
+
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h2 {
+            color: #fff;
+            font-size: 2.5em;
+            margin-bottom: 25px;
+            font-weight: 700;
+        }
+
+        h2::after {
+            content: '';
+            display: block;
+            width: 80px;
+            height: 4px;
+            background: #3b82f6;
+            margin-top: 15px;
+        }
+
+        h3 {
+            color: #fff;
+            font-size: 1.5em;
+            margin: 30px 0 20px 0;
+            font-weight: 600;
+        }
+
+        p {
+            color: #d1d5db;
+            font-size: 1.1em;
+            line-height: 1.8;
+            margin-bottom: 20px;
+        }
+
+        .feature-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .feature-list li {
+            padding: 20px;
+            margin: 15px 0;
+            background: #1f2937;
+            border-radius: 12px;
+            border: 1px solid #374151;
+            transition: all 0.3s;
+            color: #d1d5db;
+            font-size: 1.05em;
+        }
+
+        .feature-list li:hover {
+            transform: translateX(10px);
+            border-color: #3b82f6;
+            background: #1e293b;
+        }
+
+        .objectives {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 25px;
+            margin: 30px 0;
+        }
+
+        .objective-card {
+            background: #1f2937;
+            border: 1px solid #374151;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .objective-card:hover {
+            transform: translateY(-8px);
+            border-color: #3b82f6;
+            background: #1e293b;
+        }
+
+        .objective-card h3 {
+            font-size: 3em;
+            margin: 0 0 15px 0;
+        }
+
+        .objective-card p {
+            color: #d1d5db;
+            margin: 0;
+            font-size: 1em;
+        }
+
+        .kanban-stages {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .stage {
+            padding: 20px;
+            background: #1f2937;
+            border-left: 4px solid #3b82f6;
+            border-radius: 8px;
+            font-weight: 600;
+            color: #fff;
+            transition: all 0.3s;
+        }
+
+        .stage:hover {
+            transform: translateY(-5px);
+            background: #1e293b;
+        }
+
+        .pricing {
+            background: #1f2937;
+            border: 2px solid #3b82f6;
+            padding: 50px;
+            border-radius: 20px;
+            text-align: center;
+            margin-top: 40px;
+            position: relative;
+        }
+
+        .pricing::before {
+            content: 'SOLUÇÃO COMPLETA';
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #3b82f6;
+            color: #fff;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 700;
+        }
+
+        .pricing h2::after {
+            background: #10b981;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .price {
+            font-size: 4em;
+            font-weight: 800;
+            margin: 30px 0;
+            color: #10b981;
+        }
+
+        .cta-button {
+            display: inline-block;
+            padding: 18px 50px;
+            background: #10b981;
+            color: #fff;
+            text-decoration: none;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 1.2em;
+            margin-top: 25px;
+            transition: all 0.3s;
+            border: none;
+            cursor: pointer;
+        }
+
+        .cta-button:hover {
+            background: #059669;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(16, 185, 129, 0.3);
+        }
+
+        .included-items {
+            background: #1f2937;
+            padding: 30px;
+            border-radius: 12px;
+            margin: 25px 0;
+            border: 1px solid #374151;
+        }
+
+        .included-items ol {
+            padding-left: 25px;
+            color: #d1d5db;
+        }
+
+        .included-items li {
+            margin: 20px 0;
+            line-height: 1.8;
+        }
+
+        .included-items strong {
+            color: #fff;
+            font-weight: 600;
+        }
+
+        .included-items ul {
+            margin-top: 10px;
+            padding-left: 20px;
+            color: #9ca3af;
+        }
+
+        .included-items ul li {
+            margin: 8px 0;
+        }
+
+        .benefits-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .benefit-card {
+            background: #1f2937;
+            border: 1px solid #374151;
+            padding: 25px;
+            border-radius: 12px;
+            transition: all 0.3s;
+        }
+
+        .benefit-card:hover {
+            border-color: #3b82f6;
+            transform: translateY(-5px);
+        }
+
+        .benefit-card h3 {
+            margin-top: 0;
+            color: #3b82f6;
+        }
+
+        .info-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .info-card {
+            background: #1f2937;
+            border: 1px solid #374151;
+            padding: 25px;
+            border-radius: 12px;
+            transition: all 0.3s;
+        }
+
+        .info-card:hover {
+            border-color: #3b82f6;
+            transform: translateY(-5px);
+        }
+
+        .info-card h4 {
+            color: #fff;
+            font-size: 1.2em;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .info-card ul {
+            list-style: none;
+            padding: 0;
+            color: #9ca3af;
+        }
+
+        .info-card ul li {
+            padding: 8px 0;
+            border-bottom: 1px solid #374151;
+        }
+
+        .info-card ul li:last-child {
+            border-bottom: none;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                background-size: 30px 30px;
+            }
+
+            .container {
+                padding: 10px;
+            }
+
+            header {
+                padding: 40px 15px 30px;
+            }
+
+            h1 {
+                font-size: 2em;
+                margin-bottom: 10px;
+            }
+
+            .subtitle {
+                font-size: 1em;
+            }
+
+            .content {
+                padding: 20px;
+                margin-top: 20px;
+                border-radius: 15px;
+            }
+
+            .section {
+                margin-bottom: 35px;
+            }
+
+            h2 {
+                font-size: 1.6em;
+                margin-bottom: 20px;
+            }
+
+            h2::after {
+                width: 60px;
+                height: 3px;
+                margin-top: 10px;
+            }
+
+            h3 {
+                font-size: 1.2em;
+                margin: 20px 0 15px 0;
+            }
+
+            p {
+                font-size: 1em;
+                line-height: 1.6;
+            }
+
+            .objectives {
+                grid-template-columns: 1fr;
+                gap: 15px;
+                margin: 20px 0;
+            }
+
+            .objective-card {
+                padding: 25px 20px;
+            }
+
+            .objective-card h3 {
+                font-size: 2.5em;
+                margin-bottom: 10px;
+            }
+
+            .feature-list li {
+                padding: 15px;
+                margin: 10px 0;
+                font-size: 0.95em;
+            }
+
+            .kanban-stages {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+
+            .stage {
+                padding: 15px;
+                font-size: 0.95em;
+            }
+
+            .benefits-grid {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+
+            .benefit-card {
+                padding: 20px;
+            }
+
+            .info-cards {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+
+            .info-card {
+                padding: 20px;
+            }
+
+            .included-items {
+                padding: 20px;
+                margin: 20px 0;
+            }
+
+            .included-items ol {
+                padding-left: 20px;
+            }
+
+            .included-items li {
+                margin: 15px 0;
+                font-size: 0.95em;
+            }
+
+            .included-items ul {
+                padding-left: 15px;
+            }
+
+            .pricing {
+                padding: 30px 20px;
+                margin-top: 30px;
+            }
+
+            .pricing::before {
+                font-size: 0.75em;
+                padding: 6px 15px;
+                top: -12px;
+            }
+
+            .pricing h2 {
+                font-size: 1.5em;
+            }
+
+            .pricing p {
+                font-size: 0.95em;
+            }
+
+            .price {
+                font-size: 2.5em;
+                margin: 20px 0;
+            }
+
+            .cta-button {
+                padding: 15px 35px;
+                font-size: 1em;
+                width: 100%;
+                margin-top: 20px;
+            }
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #000;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #4b5563;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #6b7280;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📅 Jordão IA</h1>
+            <p class="subtitle">Automação e Inteligência para o seu Agendamento</p>
+        </header>
+
+        <div class="content">
+            <!-- 1. Visão Geral -->
+            <div class="section">
+                <h2>1. Visão Geral</h2>
+                <p>A Jordão IA propõe a implantação de um <strong>Agente de IA de Agendamento</strong>, que automatiza toda a parte de agendar, reagendar e cancelar horários, além de enviar avisos e lembretes de agendamento para seus clientes.</p>
+                <p>Ele faz tudo isso via mensagens de texto e áudios, mantendo o atendimento organizado, profissional e totalmente integrado a um CRM Kanban no NocoDB, com follow up dos clientes.</p>
+            </div>
+
+            <!-- 2. O que o agente faz -->
+            <div class="section">
+                <h2>2. O que o Agente faz na prática</h2>
+                <p>O Agente de IA de Agendamento será configurado para:</p>
+                <ul class="feature-list">
+                    <li>✅ Entender mensagens de texto e áudios (o cliente pode escrever ou mandar áudio)</li>
+                    <li>✅ Oferecer horários disponíveis e realizar o agendamento automaticamente</li>
+                    <li>✅ Reagendar compromissos quando o cliente pedir mudança de data/horário</li>
+                    <li>✅ Cancelar agendamentos, seguindo as regras da sua empresa (prazos, políticas, etc.)</li>
+                    <li>✅ Enviar avisos e lembretes de agendamento (ex.: "Lembrete: você tem um horário amanhã às 15h")</li>
+                    <li>✅ Confirmar presença, quando fizer sentido (ex.: "Você confirma sua presença amanhã?")</li>
+                    <li>✅ Encaminhar para o time interno apenas os casos específicos ou complexos</li>
+                </ul>
+                <p style="margin-top: 25px;"><strong>Além disso, o agente mantém um tom de voz alinhado com a sua marca: profissional, educado e direto ao ponto.</strong></p>
+            </div>
+
+            <!-- 3. CRM e Organização -->
+            <div class="section">
+                <h2>3. CRM e Organização no NocoDB</h2>
+                <h3>Kanban + Follow Up</h3>
+                <p>Assim como o Agente de Atendimento, o Agente de Agendamento também estará integrado ao NocoDB como CRM visual em formato Kanban.</p>
+                
+                <h3>🗂️ Quadro Kanban de Agendamentos</h3>
+                <div class="kanban-stages">
+                    <div class="stage">Novo Agendamento</div>
+                    <div class="stage">Confirmado</div>
+                    <div class="stage">Reagendado</div>
+                    <div class="stage">Cancelado</div>
+                    <div class="stage">Não Compareceu</div>
+                    <div class="stage">Retorno / Pós-atendimento</div>
+                </div>
+
+                <h3>📋 Ficha completa do cliente</h3>
+                <div class="info-cards">
+                    <div class="info-card">
+                        <h4>Informações Básicas</h4>
+                        <ul>
+                            <li>Nome completo</li>
+                            <li>Telefone de contato</li>
+                            <li>Serviço desejado</li>
+                            <li>Data e hora do agendamento</li>
+                        </ul>
+                    </div>
+
+                    <div class="info-card">
+                        <h4>Histórico</h4>
+                        <ul>
+                            <li>Reagendamentos realizados</li>
+                            <li>Cancelamentos anteriores</li>
+                            <li>Taxa de comparecimento</li>
+                            <li>Última interação</li>
+                        </ul>
+                    </div>
+
+                    <div class="info-card">
+                        <h4>Observações</h4>
+                        <ul>
+                            <li>Preferências do cliente</li>
+                            <li>Observações específicas</li>
+                            <li>Restrições de horário</li>
+                            <li>Anotações importantes</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <h3>🔁 Follow Up Automatizado</h3>
+                <div class="benefits-grid">
+                    <div class="benefit-card">
+                        <h3>Marcação Inteligente</h3>
+                        <p>Identificação automática de clientes que precisam de retorno humano para casos especiais ou dúvidas complexas.</p>
+                    </div>
+
+                    <div class="benefit-card">
+                        <h3>Registro Completo</h3>
+                        <p>Todas as interações ficam registradas, com histórico de conversas e próximos passos claramente definidos.</p>
+                    </div>
+                </div>
+
+                <h3>📊 Relatórios e Métricas</h3>
+                <p>Base pronta para análises importantes do seu negócio:</p>
+                <div class="objectives">
+                    <div class="objective-card">
+                        <h3>📈</h3>
+                        <p>Quantidade de agendamentos por período</p>
+                    </div>
+                    <div class="objective-card">
+                        <h3>❌</h3>
+                        <p>Taxa de faltas (no-show)</p>
+                    </div>
+                    <div class="objective-card">
+                        <h3>⭐</h3>
+                        <p>Serviços mais agendados</p>
+                    </div>
+                    <div class="objective-card">
+                        <h3>🕐</h3>
+                        <p>Horários mais movimentados</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4. Benefícios Diretos -->
+            <div class="section">
+                <h2>4. Benefícios Diretos para o Seu Negócio</h2>
+                <div class="benefits-grid">
+                    <div class="benefit-card">
+                        <h3>Agenda Cheia sem Sofrência</h3>
+                        <p>
+                            Seu WhatsApp deixa de ser caos e vira um funil organizado: o agente oferece horários,
+                            confirma, reagenda e atualiza tudo sozinho no CRM. Você só trabalha com a agenda pronta.
+                        </p>
+                    </div>
+
+                    <div class="benefit-card">
+                        <h3>Menos Faltas, Menos Buracos na Agenda</h3>
+                        <p>
+                            Lembretes automáticos, confirmação de presença e follow up pós-atendimento reduzem
+                            drasticamente o “no-show” que faz você perder dinheiro todo mês.
+                        </p>
+                    </div>
+
+                    <div class="benefit-card">
+                        <h3>Zero Tempo Perdido no WhatsApp</h3>
+                        <p>
+                            O agente responde “Bom dia, tem horário?” e todas as dúvidas de agenda sozinho, 24h por dia.
+                            Sua equipe para de ser digitador de WhatsApp e volta a focar no que gera faturamento.
+                        </p>
+                    </div>
+
+                    <div class="benefit-card">
+                        <h3>Visão Clara do que Está Acontecendo</h3>
+                        <p>
+                            Kanban no NocoDB com cada agendamento em uma etapa: Novo, Confirmado, Reagendado,
+                            Cancelado, Não Compareceu e Retorno. Você enxerga gargalos e oportunidades em segundos.
+                        </p>
+                    </div>
+
+                    <div class="benefit-card">
+                        <h3>Base Pronta para Escalar</h3>
+                        <p>
+                            Toda a base de dados fica organizada para você evoluir depois com relatórios avançados,
+                            campanhas de retorno e ações de marketing segmentadas.
+                        </p>
+                    </div>
+
+                    <div class="benefit-card">
+                        <h3>Padrão de Empresa Grande</h3>
+                        <p>
+                            Mesmo sendo um time enxuto, seu atendimento passa a ter padrão de empresa grande:
+                            organizado, rápido, com respostas consistentes e sem sumir do cliente.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 5. O que está incluído -->
+            <div class="section">
+                <h2>5. O que está Incluído</h2>
+                <div class="included-items">
+                    <ol>
+                        <li>
+                            <strong>Configuração completa do Agente de Agendamento</strong>
+                            <ul>
+                                <li>Roteiro de atendimento específico para agendar, reagendar e cancelar</li>
+                                <li>Ajuste do tom de voz para seguir a identidade da sua empresa</li>
+                                <li>Definição das regras de agendamento (tempo mínimo, duração, horários disponíveis etc.)</li>
+                            </ul>
+                        </li>
+                        <li>
+                            <strong>Integração com NocoDB como CRM Kanban</strong>
+                            <ul>
+                                <li>Criação da base de dados no NocoDB</li>
+                                <li>Estruturação das colunas (status, data, hora, serviço, profissional, observações, etc.)</li>
+                                <li>Organização do fluxo visual de agendamentos (pipeline)</li>
+                            </ul>
+                        </li>
+                        <li>
+                            <strong>Automação de avisos e lembretes</strong>
+                            <ul>
+                                <li>Mensagens de confirmação de agendamento</li>
+                                <li>Lembrete prévio (ex.: 1 dia antes / algumas horas antes)</li>
+                                <li>Mensagens de reagendamento e cancelamento</li>
+                            </ul>
+                        </li>
+                        <li>
+                            <strong>Follow up básico de agendamentos</strong>
+                            <ul>
+                                <li>Marcação de clientes que precisam de retorno</li>
+                                <li>Status atualizado no CRM conforme o cliente interage com o agente</li>
+                            </ul>
+                        </li>
+                        <li>
+                            <strong>Ajustes iniciais pós-implantação</strong>
+                            <ul>
+                                <li>Correções finas de perguntas, mensagens e regras com base no uso real nos primeiros dias</li>
+                            </ul>
+                        </li>
+                    </ol>
+                </div>
+            </div>
+
+            <!-- 6. Oferta agressiva + investimento -->
+            <div class="section pricing">
+                <h2>6. Investimento na Automação da Sua Agenda</h2>
+                <p style="font-size: 1.1em; margin-top: 10px; color: #9ca3af;">
+                    Agente de IA de Agendamento + CRM NocoDB (Kanban + Follow up + Agendar / Reagendar / Cancelar)
+                </p>
+
+                <p style="margin-top: 20px; color: #9ca3af;">
+                    Em condições normais, um projeto completo desse nível (IA + fluxo de agendamento + CRM Kanban + follow up)
+                    não sairia por menos de 
+                    <span style="text-decoration: line-through; color: #6b7280;">R$ 2.500,00</span>.
+                </p>
+
+                <p style="margin-top: 10px; font-size: 1.1em;">
+                    Mas na <strong>oferta atual da Jordão IA</strong>, você garante toda a implantação por:
+                </p>
+
+                <div class="price">R$ 997,00</div>
+
+                <p style="color: #9ca3af; margin-bottom: 15px; font-size: 0.95em;">
+                    ✅ Pagamento único de implantação<br>
+                    ✅ Sem mensalidade de uso do agente de agendamento*<br>
+                    <span style="font-size: 0.85em; color:#6b7280;">
+                        (*só serão cobrados separadamente serviços extras como manutenção evolutiva, novos fluxos ou ajustes avançados, se solicitados)
+                    </span>
+                </p>
+
+                <div class="included-items" style="text-align:left; margin-top: 20px;">
+                    <p><strong>Nessa condição agressiva você leva:</strong></p>
+                    <ul>
+                        <li>✔ Configuração completa do Agente de IA de Agendamento (texto, áudio, regras e políticas)</li>
+                        <li>✔ Criação do CRM Kanban no NocoDB com todas as etapas do seu fluxo de agendamentos</li>
+                        <li>✔ Automatização de avisos, lembretes e confirmações de presença</li>
+                        <li>✔ Ajustes finos iniciais com base no uso real nos primeiros dias</li>
+                        <li>✔ Suporte de implantação para você e sua equipe entenderem e usarem o sistema</li>
+                    </ul>
+                </div>
+
+                <p style="margin-top: 20px; font-size: 0.95em;">
+                    🔒 <strong>Garantia Jordão IA:</strong> se, nos primeiros 30 dias, o agente não estiver funcionando como combinado
+                    (agendando, reagendando e cancelando de forma estável), nós ajustamos sem custo adicional até ficar redondo.
+                </p>
+
+                <p style="margin-top: 15px; font-size: 0.95em; color: #fbbf24;">
+                    🚀 Oferta válida para um número limitado de empresas neste ciclo de implantação.
+                    Depois que preencher a agenda, voltamos ao valor padrão.
+                </p>
+
+                <button class="cta-button">
+                    Quero Automatizar Minha Agenda Agora
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Scroll suave para âncoras (se usar no futuro)
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+
+        // Animação das sections ao entrar na tela
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.section').forEach(section => {
+            observer.observe(section);
+        });
+
+        // CTA Button action
+        document.querySelector('.cta-button').addEventListener('click', function() {
+            window.location.href = 'https://wa.me/553191186806?text=Ol%C3%A1!%20Quero%20automatizar%20minha%20agenda%20com%20o%20Agente%20de%20IA%20de%20Agendamento%20da%20Jord%C3%A3o%20IA%20(R$%20997,00).';
+        });
+    </script>
+</body>
+</html>
